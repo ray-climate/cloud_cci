@@ -1,11 +1,15 @@
-# SLSTR × EarthCARE collocation — pilot (15 Dec 2025)
+# SLSTR × EarthCARE collocation
 
-One day of ORAC SLSTR pixels matched to EarthCARE ACM-CAP (cloud properties)
-and A-CTH (cloud-top height).
+ORAC SLSTR pixels matched to EarthCARE ACM-CAP (cloud properties) and A-CTH
+(cloud-top height). The CSVs are on JASMIN only:
+`/gws/pw/j07/nceo_aerosolfire/slstr_v5.1_new_snowice_val/`
 
-- `slstr_acmcap_pixels_2025-12-15.csv` — 56,375 rows × 91 columns (on JASMIN
-  only: `/gws/pw/j07/nceo_aerosolfire/slstr_v5.1_new_snowice_val/`)
-- `quicklook.png` — where the matches are, plus a first ORAC vs EarthCARE look
+- `2025-12/slstra_acmcap_pixels_2025-12-DD.csv` — December 2025, Sentinel-3A,
+  one file per day: 1,785,588 pixels in total, 91 columns
+- `slstr_acmcap_pixels_2025-12-15.csv` — the original one-day pilot (identical
+  to the 15 December file above)
+- `quicklook.png` — the pilot day: where the matches are, plus a first ORAC vs
+  EarthCARE look
 
 ## Collocation strategy
 
@@ -18,11 +22,11 @@ and A-CTH (cloud-top height).
   takes the A-CTH profile nearest in time (same frame, within 0.15 s).
 - **Time window is ±60 min**, and the time difference is saved as `dt_s`
   (EarthCARE − SLSTR, seconds), so you can pick your own threshold.
-  ±10 min leaves 15,382 pixels; ±30 min leaves 32,849.
+  In December 2025, ±10 min leaves 287,441 pixels.
 - If two Sentinel-3A orbits see the same place inside the window, both are kept.
 - **Nothing is filtered**: night, clear sky and poor-quality retrievals are all
   in there, with flags.
-- All matches are polar (71–83° latitude), because that is where the two orbits
+- All matches are polar (poleward of 70.6° latitude), because that is where the two orbits
   cross close in time. Daytime pixels are Antarctic only in December.
 
 ## Output format
@@ -76,9 +80,12 @@ Cloud-top height comes from the A-CTH product (ACM-CAP has none):
 ## Worth knowing
 
 - `acth_cth_thick_km` has spurious values far above the tropopause (up to
-  39 km, 40% of its values in this file). Screen with
+  39 km, 40% of its values on the pilot day). Screen with
   `acth_cth_thick_km <= acth_tropopause_km + 2`.
+- Three EarthCARE frames (08595C, 08724G, 08931C; 7,808 pixels on 2, 10 and
+  23 December) have no A-CTH file at ESA, so their `acth_*` columns are empty.
 - No parallax correction.
 
 Made with `python -m validation slstr-pixel-collocate` (code in
-`validation/collocate_slstr_pixel.py`).
+`validation/collocate_slstr_pixel.py`), one day per Slurm task via
+`scripts/slstr_pixel_collocate.sbatch`.

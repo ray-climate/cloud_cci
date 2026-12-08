@@ -4,8 +4,14 @@ ORAC SLSTR pixels matched to EarthCARE ACM-CAP (cloud properties) and A-CTH
 (cloud-top height). The CSVs are on JASMIN only:
 `/gws/pw/j07/nceo_aerosolfire/slstr_v5.1_new_snowice_val/`
 
-- `2025-12/slstra_acmcap_pixels_2025-12-DD.csv` — December 2025, Sentinel-3A,
-  one file per day: 1,785,588 pixels in total, 91 columns
+One file per day, 91 columns:
+
+| Folder | Files | Pixels |
+|---|---|---|
+| `2025-12/` | `slstra_acmcap_pixels_2025-12-DD.csv` (Sentinel-3A) | 1,785,588 |
+| `2026-04/` | `slstra_acmcap_pixels_2026-04-DD.csv` (Sentinel-3A) | 1,571,167 |
+| `2026-04/` | `slstrb_acmcap_pixels_2026-04-DD.csv` (Sentinel-3B) | 1,254,493 |
+
 - `slstr_acmcap_pixels_2025-12-15.csv` — the original one-day pilot (identical
   to the 15 December file above)
 - `quicklook.png` — the pilot day: where the matches are, plus a first ORAC vs
@@ -13,7 +19,7 @@ ORAC SLSTR pixels matched to EarthCARE ACM-CAP (cloud properties) and A-CTH
 
 ## Collocation strategy
 
-- **One row = one SLSTR pixel** (Sentinel-3A, ORAC `v5.1_new_snowice`) that
+- **One row = one SLSTR pixel** (Sentinel-3A or 3B, ORAC `v5.1_new_snowice`) that
   EarthCARE flew over. Each ACM-CAP profile (~1 km apart) goes to its nearest
   pixel centre, within 1.5 km.
 - If two profiles fall in the same pixel (11% of rows) they are averaged;
@@ -22,12 +28,17 @@ ORAC SLSTR pixels matched to EarthCARE ACM-CAP (cloud properties) and A-CTH
   takes the A-CTH profile nearest in time (same frame, within 0.15 s).
 - **Time window is ±60 min**, and the time difference is saved as `dt_s`
   (EarthCARE − SLSTR, seconds), so you can pick your own threshold.
-  In December 2025, ±10 min leaves 287,441 pixels.
-- If two Sentinel-3A orbits see the same place inside the window, both are kept.
+  ±10 min leaves 287,441 pixels in December 2025 and 449,136 in April 2026
+  (3A + 3B).
+- If two SLSTR orbits see the same place inside the window, both are kept.
+  Likewise, a pixel crossed by two consecutive EarthCARE orbits inside the
+  window gets one row per orbit (a few hundred rows in April), so the unique
+  key is pixel + `ec_frame`.
 - **Nothing is filtered**: night, clear sky and poor-quality retrievals are all
   in there, with flags.
 - All matches are polar (poleward of 70.6° latitude), because that is where the two orbits
-  cross close in time. Daytime pixels are Antarctic only in December.
+  cross close in time. Daytime pixels are Antarctic only in December and
+  Arctic only in April.
 
 ## Output format
 
@@ -84,6 +95,9 @@ Cloud-top height comes from the A-CTH product (ACM-CAP has none):
   `acth_cth_thick_km <= acth_tropopause_km + 2`.
 - Three EarthCARE frames (08595C, 08724G, 08931C; 7,808 pixels on 2, 10 and
   23 December) have no A-CTH file at ESA, so their `acth_*` columns are empty.
+- ACM-CAP has no files from 15 April 08:45 to 17 April 09:09 UTC, so there is
+  no 16 April file and 15 and 17 April are partial.
+- Sentinel-3B has fewer ORAC granules than 3A in April (11,185 vs 14,016).
 - No parallax correction.
 
 Made with `python -m validation slstr-pixel-collocate` (code in
